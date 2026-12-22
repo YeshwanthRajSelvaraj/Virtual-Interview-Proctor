@@ -23,7 +23,7 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ 
+const upload = multer({
   storage: storage,
   limits: {
     fileSize: 100 * 1024 * 1024 // 100MB limit
@@ -95,9 +95,9 @@ app.post('/api/upload-recording', upload.single('video'), async (req, res) => {
       size: req.file.size
     };
 
-    res.json({ 
-      message: 'Video uploaded successfully', 
-      file: req.file 
+    res.json({
+      message: 'Video uploaded successfully',
+      file: req.file
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -108,7 +108,7 @@ app.post('/api/upload-recording', upload.single('video'), async (req, res) => {
 app.post('/api/interviews', async (req, res) => {
   try {
     const { candidateName, interviewId } = req.body;
-    
+
     const existingInterview = interviews.find(i => i.interviewId === interviewId);
     if (existingInterview) {
       return res.status(400).json({ message: 'Interview ID already exists' });
@@ -137,7 +137,7 @@ app.post('/api/interviews', async (req, res) => {
 app.put('/api/interviews/:id', async (req, res) => {
   try {
     const { focusLossCount, faceAbsenceCount, detectionEvents, integrityScore, duration } = req.body;
-    
+
     const interviewIndex = interviews.findIndex(i => i.interviewId === req.params.id);
     if (interviewIndex === -1) {
       return res.status(404).json({ message: 'Interview not found' });
@@ -169,15 +169,15 @@ app.get('/api/reports/:id', async (req, res) => {
     }
 
     // Calculate statistics
-    const focusEvents = interview.detectionEvents.filter(e => 
+    const focusEvents = interview.detectionEvents.filter(e =>
       e.type === 'focus-loss' || e.type === 'face-absence'
     ).length;
 
-    const objectEvents = interview.detectionEvents.filter(e => 
+    const objectEvents = interview.detectionEvents.filter(e =>
       e.type === 'object-detection'
     ).length;
 
-    const multipleFacesEvents = interview.detectionEvents.filter(e => 
+    const multipleFacesEvents = interview.detectionEvents.filter(e =>
       e.type === 'multiple-faces'
     ).length;
 
@@ -233,12 +233,12 @@ app.get('/api/stats/summary', async (req, res) => {
   try {
     const totalInterviews = interviews.length;
     const completedInterviews = interviews.filter(i => i.status === 'completed').length;
-    
+
     const completedWithScore = interviews.filter(i => i.status === 'completed' && i.integrityScore);
-    const avgIntegrityScore = completedWithScore.length > 0 
-      ? completedWithScore.reduce((sum, i) => sum + i.integrityScore, 0) / completedWithScore.length 
+    const avgIntegrityScore = completedWithScore.length > 0
+      ? completedWithScore.reduce((sum, i) => sum + i.integrityScore, 0) / completedWithScore.length
       : 0;
-    
+
     const recentInterviews = interviews
       .filter(i => i.status === 'completed')
       .sort((a, b) => new Date(b.endTime) - new Date(a.endTime))
@@ -270,7 +270,7 @@ io.on('connection', (socket) => {
     console.log('Focus event:', data);
     // Broadcast to all connected clients (including interviewer view)
     socket.broadcast.emit('focus-alert', data);
-    
+
     // Save to database
     saveDetectionEvent(data.interviewId, data);
   });
@@ -279,7 +279,7 @@ io.on('connection', (socket) => {
   socket.on('object-detection', (data) => {
     console.log('Object detection:', data);
     socket.broadcast.emit('object-alert', data);
-    
+
     // Save to database
     saveDetectionEvent(data.interviewId, data);
   });
@@ -287,7 +287,7 @@ io.on('connection', (socket) => {
   // Handle interview start
   socket.on('interview-start', (data) => {
     console.log('Interview started:', data);
-    
+
     // Create a new interview record
     const interview = {
       id: nextId++,
@@ -300,7 +300,7 @@ io.on('connection', (socket) => {
       detectionEvents: [],
       integrityScore: 100
     };
-    
+
     interviews.push(interview);
     console.log('Interview record created');
   });
@@ -308,7 +308,7 @@ io.on('connection', (socket) => {
   // Handle interview end
   socket.on('interview-end', (data) => {
     console.log('Interview ended:', data);
-    
+
     // Update interview record
     const interviewIndex = interviews.findIndex(i => i.interviewId === data.interviewId);
     if (interviewIndex !== -1) {
@@ -349,7 +349,7 @@ app.get('/', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Access the application at: http://localhost:${PORT}`);
 });
