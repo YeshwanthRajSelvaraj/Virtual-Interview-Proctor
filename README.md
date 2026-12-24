@@ -30,3 +30,7 @@ flowchart LR
 ## Local development only
 
 Use synthetic events and no personal recordings. There is no access control for reports. Restarting clears interview metadata, while uploaded files remain in `uploads/`. API clients supply focus and detection events. Those signals are not proof of misconduct.
+
+---
+
+If you find this project useful, please consider giving it a ⭐ star!
